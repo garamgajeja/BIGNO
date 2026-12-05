@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Card 3 — Rust Bingo</title>
+<style>
+:root{color-scheme:dark;--bg:#101311;--panel:#1a201c;--tile:#242c26;--line:#39443b;--green:#a6e3a1;--muted:#aab5ac;--ink:#f2f5ef}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#26352a 0,#101311 55%);color:var(--ink);font:16px/1.45 system-ui,Segoe UI,sans-serif;min-height:100vh;padding:28px 16px 48px}
+main{max-width:980px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:20px}.tag{color:var(--green);font-weight:750;letter-spacing:.13em;text-transform:uppercase;font-size:.78rem}h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.04;margin:6px 0}.sub{color:var(--muted);margin:8px 0 0}.actions{display:flex;gap:10px;flex-wrap:wrap}button{font:inherit}.reset{background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer}.reset:hover{border-color:var(--green);color:var(--green)}.status{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:18px 0}.count{font-weight:700}.hint{color:var(--muted);font-size:.9rem}.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.head{background:#344238;color:var(--green);font-weight:800;text-align:center;padding:8px;border-radius:8px;letter-spacing:.12em}.cell{min-height:125px;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;background:var(--tile);color:var(--ink);border:1px solid var(--line);border-radius:12px;cursor:pointer;transition:transform .12s,border-color .12s,background .12s;position:relative}.cell:hover{transform:translateY(-2px);border-color:#77947a}.cell.marked{background:#243a2a;border-color:var(--green);color:#c6f4c2;text-decoration:line-through;text-decoration-thickness:2px}.cell.marked:after{content:"✓";position:absolute;top:7px;right:9px;font-weight:900;color:var(--green);text-decoration:none}.cell.free{background:#344238;color:var(--green);font-weight:800;cursor:default}.cell.free:after{content:"★";position:absolute;top:7px;right:9px;color:var(--green)}.bingo{display:none;margin:16px 0 0;padding:14px;border:1px solid var(--green);background:#243a2a;border-radius:12px;color:#c6f4c2;text-align:center;font-size:1.2rem;font-weight:800}.bingo.show{display:block}footer{color:var(--muted);font-size:.85rem;margin-top:18px}
+@media(max-width:680px){body{padding:18px 9px}.top{align-items:flex-start;flex-direction:column}.board{gap:5px}.head{font-size:.78rem;padding:6px 2px}.cell{min-height:100px;padding:7px 4px;font-size:.78rem;border-radius:8px}.status{align-items:flex-start;flex-direction:column}}
+@media(max-width:420px){.cell{min-height:88px;font-size:.7rem}.hint{font-size:.82rem}}
+</style>
+</head>
+<body><main>
+<div class="top"><div><div class="tag">Rust · Squad bingo</div><h1>Card 3</h1><p class="sub">A little luck, a little loot, and hopefully everyone gets home.</p></div><div class="actions"><button class="reset" id="reset">Reset card</button></div></div>
+<div class="status"><div class="count" id="count">0 of 24 tasks crossed out</div><div class="hint">Click a square to mark it. Your progress saves in this browser.</div></div>
+<div class="board" id="board" role="group" aria-label="Bingo card"></div>
+<div class="bingo" id="bingo">BINGO! Nice run, squad 🎉</div>
+<footer>One square counts when anyone in your group completes it. The center square is free.</footer>
+</main>
+<script>
+const tasks=["Clear a monument as a group","Bring back a weapon part or other useful component","Win a fight without losing anyone","Recycle a full inventory of loot","Kill a scientist with a gun","Find a crate while roaming","Use the mini to reach a destination","Make it back after being chased","Someone has to go back for forgotten gear","Bring home enough resources for a base project","Get a kill during a roam","Make a quick escape in the car","FREE","Heal a teammate after a fight","Loot a monument and get home safely","Find something useful you didn’t plan to look for","Run into another group","Someone gets lost and finds their way back","Repair gear at base after a roam","Make it home with barely any ammo left","Go on a supply run and return with what the base needs","Get surprised by a player near home","Share useful loot with a teammate","Win a fight after retreating and regrouping","Everyone contributes to one successful roam"];
+const key="rust-bingo-three";
+const board=document.getElementById("board");
+const saved=JSON.parse(localStorage.getItem(key)||"{}");
+const letters=["B","I","N","G","O"];
+letters.forEach(x=>{const h=document.createElement("div");h.className="head";h.textContent=x;board.appendChild(h)});
+tasks.forEach((task,i)=>{const b=document.createElement("button");b.type="button";b.className="cell"+(i===12?" free":"")+(saved[i]||i===12?" marked":"");b.textContent=i===12?"FREE SPACE":task;b.setAttribute("aria-pressed",i===12||!!saved[i]);if(i!==12)b.addEventListener("click",()=>{if(b.classList.toggle("marked"))saved[i]=true;else delete saved[i];b.setAttribute("aria-pressed",String(!!saved[i]));localStorage.setItem(key,JSON.stringify(saved));update()});board.appendChild(b)});
+function update(){const n=Object.keys(saved).length;document.getElementById("count").textContent=n+" of 24 tasks crossed out";const marked=tasks.map((_,i)=>i===12||!!saved[i]);let win=false;for(let r=0;r<5;r++)if(marked.slice(r*5,r*5+5).every(Boolean))win=true;for(let c=0;c<5;c++)if([0,1,2,3,4].every(r=>marked[r*5+c]))win=true;if([0,1,2,3,4].every(i=>marked[i*5+i])||[0,1,2,3,4].every(i=>marked[i*5+4-i]))win=true;document.getElementById("bingo").classList.toggle("show",win)}
+document.getElementById("reset").addEventListener("click",()=>{if(confirm("Clear all marks on this card?")){localStorage.removeItem(key);location.reload()}});update();
+</script></body></html>
